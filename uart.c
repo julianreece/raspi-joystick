@@ -1,0 +1,20 @@
+
+#include "uart.h"
+
+size_t uart_printf(const char* format, ...) {
+    
+    va_list(args);
+    va_start(args, format);
+
+    char* output = malloc(128 * sizeof(char));
+    if (output == NULL) { return 1; }
+
+    snprintf(output, 128, format, args);
+    strncat(output, "\r", strlen(output));
+
+    uart_puts(UART_ID, output);
+
+    free(output);
+
+    va_end(args);
+}
