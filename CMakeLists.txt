@@ -14,8 +14,8 @@ add_executable(joystick
     main.c
     uart.c
 )
-pico_enable_stdio_usb(joystick 0)
-pico_enable_stdio_uart(joystick 0)
+pico_enable_stdio_usb(joystick 1)
+pico_enable_stdio_uart(joystick 1)
 pico_add_extra_outputs(joystick)
 
 target_link_libraries(joystick 
