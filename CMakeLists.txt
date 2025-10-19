@@ -13,6 +13,7 @@ pico_sdk_init()
 add_executable(joystick
     main.c
     uart.c
+    ht16k33.c
 )
 pico_enable_stdio_usb(joystick 0)
 pico_enable_stdio_uart(joystick 0)
