@@ -1,17 +1,19 @@
 
 #include <stdio.h>
+#include <ctype.h>
 
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
-#include "hardware/uart.h"
 #include "hardware/adc.h"
 
 #include "uart.h"
+#include "ht16k33.h"
 
 #define LED_PIN 25
 
-#define JOYSTICK_X_PIN 26
-#define JOYSTICK_Y_PIN 27
+#define ADC0_GPIO 26
+#define ADC1_GPIO 27
+#define ADC2_GPIO 28
 
 // ADC inputs 0-3 are GPIO 26-29; 4 is temp
 #define ADC0 0
@@ -20,41 +22,81 @@
 #define ADC_TEMP 3
 
 int main() {
-    
-    stdio_init_all();
-    adc_init();
 
-    adc_gpio_init(JOYSTICK_X_PIN);
-    adc_gpio_init(JOYSTICK_Y_PIN);
+    stdio_init_all();
 
     uart_init(UART_ID, BAUD_RATE);
     gpio_set_function(UART_PIN_TX, UART_FUNCSEL_NUM(UART_ID, UART_PIN_TX));
     gpio_set_function(UART_PIN_RX, UART_FUNCSEL_NUM(UART_ID, UART_PIN_RX));
 
+#if !defined(i2c_default) || !defined(PICO_DEFAULT_I2C_SDA_PIN) || !defined(PICO_DEFAULT_I2C_SCL_PIN)
+    uart_printf("i2c_default not defined\n");
+#endif
+
+    adc_init();
+    adc_gpio_init(ADC0_GPIO);
+    adc_gpio_init(ADC1_GPIO);
+
+    i2c_init(i2c_default, 100 * 1000);
+
+    gpio_set_function(LED_DISPLAY_SDA, GPIO_FUNC_I2C);
+    gpio_set_function(LED_DISPLAY_SCL, GPIO_FUNC_I2C);
+
+    gpio_pull_up(LED_DISPLAY_SDA);
+    gpio_pull_up(LED_DISPLAY_SCL);
+
+    bi_decl(bi_2pins_with_func(PICO_DEFAULT_I2C_SDA_PIN, PICO_DEFAULT_I2C_SCL_PIN, GPIO_FUNC_I2C));
+
+    ht16k33_init();
+
+    ht16k33_display_set(0, 0x00);
+    ht16k33_display_set(1, 0x00);
+    ht16k33_display_set(2, 0x00);
+    ht16k33_display_set(3, 0x00);
+    ht16k33_display_set(4, 0x00);
+
+    uart_printf("\n\n\n");
+
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
 
+    gpio_put(LED_PIN, 1);
+
+    adc_gpio_init(ADC2_GPIO);
+
     const uint adc_max = (1 << 12) - 1;
-    const float conv = 3.3f / ( 1 << 12);    
+    const float conv = 3.3f / (1 << 12);
+
+    const uint bar_width = 40;
+
+    ht16k33_display_string("9999");
+
+    uint16_t i = 0;
 
     while (1) {
-        /*
+
         adc_select_input(ADC0);
-        uint adc_x_raw = adc_read();
+        uint16_t adc_x_raw = adc_read();
         adc_select_input(ADC1);
-        uint adc_y_raw = adc_read();
-        */
+        uint16_t adc_y_raw = adc_read();
+        float adcx = (float) adc_x_raw * conv;
+        float adcy = (float) adc_y_raw * conv;
 
-        adc_select_input(ADC0);
-        const uint selected_input = adc_get_selected_input();
-        uint16_t adc_raw = adc_read();
+        adc_select_input(ADC2);
+        uint16_t adc_pot_raw = adc_read();
 
-        //uart_printf("x: %d/%d y: %d/%d\r\n", adc_x_raw, adc_max, adc_y_raw, adc_max);
-        uart_printf("pot: 0x%x/0x%x (%u)\n", adc_raw, adc_max, selected_input);
+        if (i % 5 == 0) {
+            int brightness = adc_pot_raw >> 8;
+            ht16k33_set_brightness(brightness);
+            uart_printf("new brightness: %d\n", brightness);
+            i = 0;
+        }
 
-        sleep_ms(100);
+        //uart_printf("%f %f %u-%u\n", adcx, adcy, adc_x_raw, adc_y_raw);
+
+        i++;
+        sleep_ms(20);
     }
 
     return 0;
 }
-
