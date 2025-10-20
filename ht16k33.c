@@ -2,6 +2,8 @@
 #include "ht16k33.h"
 
 uint16_t char_to_pattern(char c) {
+    
+    /*
     int16_t alpha[] = {
         0xF7,0x128F,0x39,0x120F,0xF9,0xF1,0xBD,0xF6,0x1209,0x1E,0x2470,0x38,0x536,0x2136,
         0x3F,0xF3,0x203F,0x20F3,0x18D,0x1201,0x3E,0xC30,0x2836,0x2D00,0x1500,0xC09
@@ -10,7 +12,13 @@ uint16_t char_to_pattern(char c) {
     int16_t num[] = {
         0xC3F,0x406,0xDB,0x8F,0xE6,0xED,0xFD,0x1401,0xFF,0xE7
     };
+    */
 
+    uint8_t char_map[] = {
+        0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f
+    };
+
+    /*
     if (isalpha(c)) {
         return alpha[toupper(c) - 'A'];
     }
@@ -18,8 +26,9 @@ uint16_t char_to_pattern(char c) {
     if (isdigit(c)) {
         return num[c - '0'];
     }
+    */
 
-    return 0;
+    return char_map[c - '0'];
 }
 
 void i2c_write_byte(uint8_t val) {
@@ -34,7 +43,8 @@ void ht16k33_init() {
     i2c_write_byte(HT16K33_DISPLAY_SETUP | HT16K33_DISPLAY_ON);
 }
 
-/*static inline */void ht16k33_display_set(int position, uint16_t bin) {
+void ht16k33_display_set(int position, uint16_t bin) {
+
     uint8_t buf[3];
     buf[0] = position * 2;
     buf[1] = bin & 0xff;
@@ -44,7 +54,7 @@ void ht16k33_init() {
 #endif
 }
 
-static inline void ht16k33_display_char(int position, char c) {
+void ht16k33_display_char(int position, char c) {
     ht16k33_display_set(position, char_to_pattern(c));
 }
 
@@ -52,6 +62,10 @@ void ht16k33_display_string(char* str) {
     int digit = 0;
 
     while (*str && digit <= NUM_DIGITS) {
+        if (digit == 2) { // digit #2 is the colon
+            digit++; 
+            continue; 
+        }
         ht16k33_display_char(digit++, *str++);
     }
 }

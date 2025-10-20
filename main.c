@@ -49,22 +49,19 @@ int main() {
 
     ht16k33_init();
 
-    ht16k33_display_set(0, 0);
-    ht16k33_display_set(1, 0);
-    ht16k33_display_set(2, 0);
-    ht16k33_display_set(3, 0);
+    ht16k33_display_set(0, 0x00);
+    ht16k33_display_set(1, 0x00);
+    ht16k33_display_set(2, 0x00);
+    ht16k33_display_set(3, 0x00);
+    ht16k33_display_set(4, 0x00);
+
+    uart_printf("\n\n\n");
 
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
 
     gpio_put(LED_PIN, 1);
 
-    ht16k33_display_set(0, 9);
-    ht16k33_display_set(1, 9);
-    ht16k33_display_set(2, 9);
-    ht16k33_display_set(3, 9);
-
-    sleep_ms(2500);
 
     const uint adc_max = (1 << 12) - 1;
     const float conv = 3.3f / (1 << 12);
@@ -77,7 +74,6 @@ int main() {
 
     while (1) {
 
-        /*
         adc_select_input(ADC0);
         uint16_t adc_x_raw = adc_read();
         adc_select_input(ADC1);
@@ -86,24 +82,6 @@ int main() {
         float adcy = (float) adc_y_raw * conv;
 
         uart_printf("%f %f %u-%u\n", adcx, adcy, adc_x_raw, adc_y_raw);
-        */
-
-        char* remaining = malloc(4 * sizeof(char));
-        // no error checking ......
-        
-
-        if (i > start_int) {
-            i = start_int;
-        }
-
-        snprintf(remaining, 4, "%d", (int) i);
-
-        ht16k33_display_string(remaining);
-
-        free(remaining);
-
-        i--;
-        uart_printf("%d\n", i);
 
         sleep_ms(20);
     }
