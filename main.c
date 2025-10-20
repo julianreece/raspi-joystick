@@ -10,6 +10,7 @@
 #include "ht16k33.h"
 
 #define LED_PIN 25
+#define BUTTON_PIN 10
 
 #define ADC0_GPIO 26
 #define ADC1_GPIO 27
@@ -64,12 +65,19 @@ int main() {
 
     adc_gpio_init(ADC2_GPIO);
 
+    gpio_init(BUTTON_PIN);
+    gpio_set_function(BUTTON_PIN, GPIO_IN);
+    gpio_pull_up(BUTTON_PIN);
+
     const uint adc_max = (1 << 12) - 1;
     const float conv = 3.3f / (1 << 12);
 
     const uint bar_width = 40;
 
-    ht16k33_display_string("9999");
+    char* str1 = "9999";
+    char* str2 = "0000";
+
+    uint8_t button1_selection = 0;
 
     uint16_t i = 0;
 
@@ -90,9 +98,20 @@ int main() {
             ht16k33_set_brightness(brightness);
             uart_printf("new brightness: %d\n", brightness);
             i = 0;
+
+            ht16k33_display_string(button1_selection ? str1 : str2);
         }
 
         //uart_printf("%f %f %u-%u\n", adcx, adcy, adc_x_raw, adc_y_raw);
+
+        if (gpio_get(BUTTON_PIN) == 0) {
+            //uart_printf("button pressed\n");
+            while (gpio_get(BUTTON_PIN) == 0) {
+                ; // TODO: fix pausing entire program when held
+            }   
+
+            button1_selection = !button1_selection;
+        }
 
         i++;
         sleep_ms(20);
