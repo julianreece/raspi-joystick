@@ -62,15 +62,16 @@ int main() {
 
     gpio_put(LED_PIN, 1);
 
+    adc_gpio_init(ADC2_GPIO);
 
     const uint adc_max = (1 << 12) - 1;
     const float conv = 3.3f / (1 << 12);
 
     const uint bar_width = 40;
 
-    const uint16_t start_int = 9999;
-    uint32_t bytes_leaked = 0;
-    uint16_t i = start_int;
+    ht16k33_display_string("9999");
+
+    uint16_t i = 0;
 
     while (1) {
 
@@ -81,8 +82,19 @@ int main() {
         float adcx = (float) adc_x_raw * conv;
         float adcy = (float) adc_y_raw * conv;
 
-        uart_printf("%f %f %u-%u\n", adcx, adcy, adc_x_raw, adc_y_raw);
+        adc_select_input(ADC2);
+        uint16_t adc_pot_raw = adc_read();
 
+        if (i % 5 == 0) {
+            int brightness = adc_pot_raw >> 8;
+            ht16k33_set_brightness(brightness);
+            uart_printf("new brightness: %d\n", brightness);
+            i = 0;
+        }
+
+        //uart_printf("%f %f %u-%u\n", adcx, adcy, adc_x_raw, adc_y_raw);
+
+        i++;
         sleep_ms(20);
     }
 
