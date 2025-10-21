@@ -73,9 +73,9 @@ int main() {
     const float conv = 3.3f / (1 << 12);
 
     const uint bar_width = 40;
-
-    char* str1 = "9999";
-    char* str2 = "0000";
+    
+    uint16_t num1 = 1234;
+    uint16_t num2 = 10000;
 
     uint8_t button1_selection = 0;
 
@@ -87,6 +87,7 @@ int main() {
         uint16_t adc_x_raw = adc_read();
         adc_select_input(ADC1);
         uint16_t adc_y_raw = adc_read();
+
         float adcx = (float) adc_x_raw * conv;
         float adcy = (float) adc_y_raw * conv;
 
@@ -96,10 +97,12 @@ int main() {
         if (i % 5 == 0) {
             int brightness = adc_pot_raw >> 8;
             ht16k33_set_brightness(brightness);
-            uart_printf("new brightness: %d\n", brightness);
+            //uart_printf("new brightness: %d\n", brightness);
+            uart_printf("%d b: %d\n", adc_pot_raw, brightness);
             i = 0;
 
-            ht16k33_display_string(button1_selection ? str1 : str2);
+            //ht16k33_display_string(button1_selection ? str1 : str2);
+            ht16k33_display_number(button1_selection ? num1 : num2);
         }
 
         //uart_printf("%f %f %u-%u\n", adcx, adcy, adc_x_raw, adc_y_raw);
@@ -108,7 +111,7 @@ int main() {
             //uart_printf("button pressed\n");
             while (gpio_get(BUTTON_PIN) == 0) {
                 ; // TODO: fix pausing entire program when held
-            }   
+            }
 
             button1_selection = !button1_selection;
         }

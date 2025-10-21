@@ -100,3 +100,31 @@ void ht16k33_set_blink(int blink) {
     i2c_write_byte(HT16K33_DISPLAY_SETUP | HT16K33_DISPLAY_ON | s);
 }
 
+void ht16k33_display_number(uint16_t num) {
+
+    if (num > 9999) {
+        ht16k33_display_error(); 
+        return;
+    }
+    
+    char* string = malloc(5 * sizeof(char));
+    if (string == NULL) {
+        ht16k33_display_error(); 
+        return;
+    }
+
+    snprintf(string, 5, "%.4d", num); // fill leading zeroes 
+
+    ht16k33_display_string(string);
+
+    free(string);
+}
+
+void ht16k33_display_error() {
+    
+    ht16k33_display_set(0, 0x00);
+    ht16k33_display_set(1, 0x00);
+    ht16k33_display_set(2, 0x00);
+    ht16k33_display_set(3, NEGATIVE);
+    ht16k33_display_set(4, 0x06);
+}
