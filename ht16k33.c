@@ -2,7 +2,7 @@
 #include "ht16k33.h"
 
 uint16_t char_to_pattern(char c) {
-    
+
     /*
     int16_t alpha[] = {
         0xF7,0x128F,0x39,0x120F,0xF9,0xF1,0xBD,0xF6,0x1209,0x1E,0x2470,0x38,0x536,0x2136,
@@ -63,8 +63,8 @@ void ht16k33_display_string(char* str) {
 
     while (*str && digit <= NUM_DIGITS) {
         if (digit == 2) { // digit #2 is the colon
-            digit++; 
-            continue; 
+            digit++;
+            continue;
         }
         ht16k33_display_char(digit++, *str++);
     }
@@ -103,17 +103,17 @@ void ht16k33_set_blink(int blink) {
 void ht16k33_display_number(uint16_t num) {
 
     if (num > 9999) {
-        ht16k33_display_error(); 
-        return;
-    }
-    
-    char* string = malloc(5 * sizeof(char));
-    if (string == NULL) {
-        ht16k33_display_error(); 
+        ht16k33_display_error();
         return;
     }
 
-    snprintf(string, 5, "%.4d", num); // fill leading zeroes 
+    char* string = malloc(5 * sizeof(char));
+    if (string == NULL) {
+        ht16k33_display_error();
+        return;
+    }
+
+    snprintf(string, 5, "%.4d", num); // fill leading zeroes
 
     ht16k33_display_string(string);
 
@@ -121,7 +121,7 @@ void ht16k33_display_number(uint16_t num) {
 }
 
 void ht16k33_display_error() {
-    
+
     ht16k33_display_set(0, 0x00);
     ht16k33_display_set(1, 0x00);
     ht16k33_display_set(2, 0x00);

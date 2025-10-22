@@ -73,9 +73,9 @@ int main() {
     const float conv = 3.3f / (1 << 12);
 
     const uint bar_width = 40;
-    
-    uint16_t num1 = 1234;
-    uint16_t num2 = 10000;
+
+    char* str1 = "9999";
+    char* str2 = "0000";
 
     uint8_t button1_selection = 0;
 
@@ -83,29 +83,38 @@ int main() {
 
     while (1) {
 
+	    uint16_t adc_x_total = 0;
+        uint16_t adc_y_total = 0;
+
         adc_select_input(ADC0);
         uint16_t adc_x_raw = adc_read();
         adc_select_input(ADC1);
         uint16_t adc_y_raw = adc_read();
-
         float adcx = (float) adc_x_raw * conv;
         float adcy = (float) adc_y_raw * conv;
+
+        adc_x_total += adc_x_raw;
+        adc_y_total += adc_y_raw;
 
         adc_select_input(ADC2);
         uint16_t adc_pot_raw = adc_read();
 
-        if (i % 5 == 0) {
+        if (i % 10 == 0) {
             int brightness = adc_pot_raw >> 8;
             ht16k33_set_brightness(brightness);
             //uart_printf("new brightness: %d\n", brightness);
-            uart_printf("%d b: %d\n", adc_pot_raw, brightness);
-            i = 0;
 
-            //ht16k33_display_string(button1_selection ? str1 : str2);
-            ht16k33_display_number(button1_selection ? num1 : num2);
+            ht16k33_display_number(button1_selection ? 1234 : -10000);
+
+            float adc_x_sample = (float) adc_x_total / 10.0f;
+            float adc_y_sample = (float) adc_y_total / 10.0f;
+
+            uart_printf("%f (%d - %fv) %f (%d - %fv)\n", adc_x_sample, adc_x_raw, adcx, adc_y_sample, adc_y_raw, adcy);
+
+            i = 0;
         }
 
-        //uart_printf("%f %f %u-%u\n", adcx, adcy, adc_x_raw, adc_y_raw);
+        // uart_printf("%f %f %u-%u\n", adcx, adcy, adc_x_raw, adc_y_raw);
 
         if (gpio_get(BUTTON_PIN) == 0) {
             //uart_printf("button pressed\n");
@@ -117,7 +126,7 @@ int main() {
         }
 
         i++;
-        sleep_ms(20);
+        sleep_ms(5);
     }
 
     return 0;
