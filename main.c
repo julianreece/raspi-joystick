@@ -39,6 +39,7 @@ int main() {
     adc_gpio_init(ADC1_GPIO);
 
     i2c_init(i2c_default, 100 * 1000);
+    i2c_init(i2c1, 100 * 1000);
 
     gpio_set_function(LED_DISPLAY_SDA, GPIO_FUNC_I2C);
     gpio_set_function(LED_DISPLAY_SCL, GPIO_FUNC_I2C);
@@ -69,6 +70,15 @@ int main() {
     gpio_set_function(BUTTON_PIN, GPIO_IN);
     gpio_pull_up(BUTTON_PIN);
 
+    /*
+    gpio_set_function(19, GPIO_FUNC_I2C);
+    gpio_set_function(18, GPIO_FUNC_I2C);
+    gpio_pull_up(19);
+    gpio_pull_up(18);
+
+    bi_decl(bi_2pins_with_func(18, 19, GPIO_FUNC_I2C));
+    */
+
     const uint adc_max = (1 << 12) - 1;
     const float conv = 3.3f / (1 << 12);
 
@@ -81,12 +91,14 @@ int main() {
 
     uint16_t i = 0;
 
+    uint16_t adc_x_total = 0;
+    uint16_t adc_y_total = 0;
+
+    uint16_t adc_2_total = 0;
+
     while (1) {
 
-	    uint16_t adc_x_total = 0;
-        uint16_t adc_y_total = 0;
-
-        adc_select_input(ADC0);
+	    adc_select_input(ADC0);
         uint16_t adc_x_raw = adc_read();
         adc_select_input(ADC1);
         uint16_t adc_y_raw = adc_read();
@@ -99,17 +111,34 @@ int main() {
         adc_select_input(ADC2);
         uint16_t adc_pot_raw = adc_read();
 
+        adc_2_total += adc_pot_raw;
+
         if (i % 10 == 0) {
             int brightness = adc_pot_raw >> 8;
             ht16k33_set_brightness(brightness);
-            //uart_printf("new brightness: %d\n", brightness);
 
             ht16k33_display_number(button1_selection ? 1234 : -10000);
 
             float adc_x_sample = (float) adc_x_total / 10.0f;
             float adc_y_sample = (float) adc_y_total / 10.0f;
+            int adc_2_sample = adc_2_total / 10;
+            uart_printf("new brightness: %d (%d)\n", adc_2_sample, adc_pot_raw);
 
-            uart_printf("%f (%d - %fv) %f (%d - %fv)\n", adc_x_sample, adc_x_raw, adcx, adc_y_sample, adc_y_raw, adcy);
+            //uart_printf("%f (%d - %fv) %f (%d - %fv)\n", adc_x_sample, adc_x_raw, adcx, adc_y_sample, adc_y_raw, adcy);
+
+            /*
+            uint8_t dst;
+            int knob_reading = i2c_read_blocking(i2c1, 0x3A, &dst, 2, true);
+
+            if (knob_reading == PICO_ERROR_GENERIC) {
+               	uart_printf("could not read knob (%d)\n", knob_reading);
+            } else {
+               	uart_printf("%d 0x%02x (read %d bytes)\n", dst, dst, knob_reading);
+                ht16k33_display_number(dst);
+            }
+            */
+
+            adc_x_total = adc_y_total = adc_2_total = 0;
 
             i = 0;
         }
