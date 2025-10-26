@@ -30,6 +30,11 @@
 #define HT16K33_BLINK_0p5HZ     0x6
 
 #define NEGATIVE 0x40
+#define E 0x79 // uppercase 'E'
+#define R 0x50 // lowercase 'r'
+
+#define DISP_ERR_OUT_OF_RANGE 1
+#define DISP_ERR_NOSEL 2
 
 uint16_t char_to_pattern(char c);
 void i2c_write_byte(uint8_t val);
@@ -40,7 +45,8 @@ void ht16k33_display_string(char* str);
 void ht16k33_scroll_string(char* str, uint8_t interval);
 void ht16k33_set_brightness(int brightness);
 void ht16k33_set_blink(int blink);
-void ht16k33_display_number(uint16_t num);
-void ht16k33_display_error();
+void ht16k33_display_number(int16_t num);
+int ht16k33_display_error(uint8_t err_code);
+void ht16k33_zero_out();
 
 #endif /* HT16K33_H */

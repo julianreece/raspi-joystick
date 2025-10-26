@@ -15,12 +15,20 @@
 #define ADC0_GPIO 26
 #define ADC1_GPIO 27
 #define ADC2_GPIO 28
+#define ADC3_GPIO 29
 
 // ADC inputs 0-3 are GPIO 26-29; 4 is temp
 #define ADC0 0
 #define ADC1 1
 #define ADC2 2
 #define ADC_TEMP 3
+
+enum DisplaySelection {
+	DISP_SEL1,
+	DISP_SEL2,
+	DISP_SEL3,
+	DISP_SEL4
+};
 
 int main() {
 
@@ -57,7 +65,7 @@ int main() {
     ht16k33_display_set(3, 0x00);
     ht16k33_display_set(4, 0x00);
 
-    uart_printf("\n\n\n");
+    uart_printf("\n\n\nstart");
 
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
@@ -69,6 +77,9 @@ int main() {
     gpio_init(BUTTON_PIN);
     gpio_set_function(BUTTON_PIN, GPIO_IN);
     gpio_pull_up(BUTTON_PIN);
+
+    adc_set_temp_sensor_enabled(true);
+    adc_gpio_init(ADC3_GPIO);
 
     /*
     gpio_set_function(19, GPIO_FUNC_I2C);
@@ -87,7 +98,7 @@ int main() {
     char* str1 = "9999";
     char* str2 = "0000";
 
-    uint8_t button1_selection = 0;
+    uint8_t display_selection = DISP_SEL1;
 
     uint16_t i = 0;
 
@@ -95,6 +106,8 @@ int main() {
     uint16_t adc_y_total = 0;
 
     uint16_t adc_2_total = 0;
+
+    const int sample_rate = 10;
 
     while (1) {
 
@@ -113,18 +126,41 @@ int main() {
 
         adc_2_total += adc_pot_raw;
 
-        if (i % 10 == 0) {
-            int brightness = adc_pot_raw >> 8;
+        if (i % sample_rate == 0) {
+
+            //ht16k33_display_number(button1_selection ? 1234 : -1);
+
+            int adc_x_sample = adc_x_total / sample_rate;
+            int adc_y_sample = adc_y_total / sample_rate;
+
+            int adc_2_sample = adc_2_total / sample_rate;
+
+            int brightness = adc_2_sample >> 8;
             ht16k33_set_brightness(brightness);
+            uart_printf("brightness: %d\n", brightness);
 
-            ht16k33_display_number(button1_selection ? 1234 : -10000);
+            //uart_printf("new brightness: %d %d (%d)\n", brightness, adc_2_sample, adc_pot_raw);
 
-            float adc_x_sample = (float) adc_x_total / 10.0f;
-            float adc_y_sample = (float) adc_y_total / 10.0f;
-            int adc_2_sample = adc_2_total / 10;
-            uart_printf("new brightness: %d (%d)\n", adc_2_sample, adc_pot_raw);
+            uart_printf("%d (%d - %fv) %d (%d - %fv)\n", adc_x_sample, adc_x_raw, adcx, adc_y_sample, adc_y_raw, adcy);
 
-            //uart_printf("%f (%d - %fv) %f (%d - %fv)\n", adc_x_sample, adc_x_raw, adcx, adc_y_sample, adc_y_raw, adcy);
+            int samp_diff = adc_x_sample - adc_y_sample;
+
+            switch (display_selection) {
+	           	case DISP_SEL1:
+					ht16k33_display_number(1234);
+					break;
+	           	case DISP_SEL2:
+					ht16k33_display_number(5678);
+					break;
+	           	case DISP_SEL3:
+					ht16k33_display_number(10000); // force error
+					break;
+	           	case DISP_SEL4:
+					ht16k33_display_number(samp_diff);
+					break;
+				default:
+					ht16k33_display_error(DISP_ERR_NOSEL);
+            }
 
             /*
             uint8_t dst;
@@ -137,8 +173,14 @@ int main() {
                 ht16k33_display_number(dst);
             }
             */
+            /*
+            adc_select_input(4);// 3?? 4/?? idk
+            float adc_3_raw = (float) adc_read() * conv;
+            float tmp = 27.0f - (adc_3_raw - 0.706f) / 0.001721f;
+            uart_printf("%f %f %fc\n", conv, adc_3_raw, tmp);
+            */
 
-            adc_x_total = adc_y_total = adc_2_total = 0;
+            adc_x_total = adc_y_total = adc_2_total = 0; // reset sample totals
 
             i = 0;
         }
@@ -151,7 +193,11 @@ int main() {
                 ; // TODO: fix pausing entire program when held
             }
 
-            button1_selection = !button1_selection;
+            display_selection++;
+            if (display_selection > DISP_SEL4) {
+            	display_selection = DISP_SEL1;
+            }
+            // increment selection value instead of flip for more than 2 options
         }
 
         i++;

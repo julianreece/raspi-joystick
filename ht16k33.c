@@ -100,31 +100,47 @@ void ht16k33_set_blink(int blink) {
     i2c_write_byte(HT16K33_DISPLAY_SETUP | HT16K33_DISPLAY_ON | s);
 }
 
-void ht16k33_display_number(uint16_t num) {
+void ht16k33_display_number(int16_t num) {
 
-    if (num > 9999) {
-        ht16k33_display_error();
+	uint16_t num_abs = abs(num);
+
+    if (num_abs > 9999) {
+        ht16k33_display_error(DISP_ERR_OUT_OF_RANGE);
         return;
     }
 
     char* string = malloc(5 * sizeof(char));
     if (string == NULL) {
-        ht16k33_display_error();
+    	uart_printf("ht16k33_display_number string malloc failed\n");
         return;
     }
 
-    snprintf(string, 5, "%.4d", num); // fill leading zeroes
+    snprintf(string, 5, "%.4d", num_abs); // fill leading zeroes
 
     ht16k33_display_string(string);
 
     free(string);
 }
 
-void ht16k33_display_error() {
+int ht16k33_display_error(uint8_t err_code) {
 
-    ht16k33_display_set(0, 0x00);
+	char* string = malloc(5 * sizeof(char));
+	if (string == NULL) {
+		return -1;
+	}
+
+    ht16k33_display_set(0, E);
+    ht16k33_display_set(1, R);
+    ht16k33_display_set(2, 0x00);
+    ht16k33_display_set(3, R);
+    ht16k33_display_set(4, char_to_pattern(err_code));
+}
+
+void ht16k33_zero_out() {
+
+	ht16k33_display_set(0, 0x00);
     ht16k33_display_set(1, 0x00);
     ht16k33_display_set(2, 0x00);
-    ht16k33_display_set(3, NEGATIVE);
-    ht16k33_display_set(4, 0x06);
+    ht16k33_display_set(3, 0x00);
+    ht16k33_display_set(4, 0x00);
 }
