@@ -1,7 +1,13 @@
 
-.DS_Store # macos tax
+# Macos Tax
+.DS_Store
 
 build/
-.cache/ # clangd cache
-joystick-sch/ # kicad schematics
+
+# clangd cahce
+.cache/
+
+# KiCad schematics
+joystick-sch/
+
 scripts/
