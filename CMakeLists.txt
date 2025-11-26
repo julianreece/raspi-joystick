@@ -1,7 +1,7 @@
 
 cmake_minimum_required(VERSION 3.13)
 
-include(lib/pico-sdk/pico_sdk_init.cmake)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
 
 project(joystick C CXX ASM)
 
@@ -14,6 +14,7 @@ add_executable(joystick
     main.c
     uart.c
     ht16k33.c
+    motor.c
 )
 pico_enable_stdio_usb(joystick 1)
 pico_enable_stdio_uart(joystick 1)
@@ -23,4 +24,6 @@ target_link_libraries(joystick
     pico_stdlib
     hardware_adc
     hardware_i2c
+    hardware_pwm
+    hardware_spi
 )

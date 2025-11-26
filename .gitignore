@@ -2,6 +2,7 @@
 .DS_Store # macos tax
 
 build/
+.cache/ # clangd cache directory
 
 joystick-sch/
-
+scripts/
