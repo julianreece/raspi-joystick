@@ -13,6 +13,7 @@ pico_sdk_init()
 add_executable(joystick
     main.c
     uart.c
+    mcp3008.c
     ht16k33.c
     motor.c
 )

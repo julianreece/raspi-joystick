@@ -29,7 +29,7 @@ done
 if [ "$clean_build_dir" = true ]; then
 	# clean build directory
 	rm -r ./$build_dir && echo "[$0]: Cleaning build directory"
-	if [ "$rebuild" =  true ]; then
+	if [ "$rebuild" = true ]; then
 		cmake -B ./$build_dir -S . -DPICO_BOARD=$board -DCMAKE_EXPORT_COMPILE_COMMANDS=1
 	else
 		exit 1 # exit if the only flag is clean
