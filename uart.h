@@ -14,6 +14,8 @@
 #define UART_PIN_TX 0
 #define UART_PIN_RX 1
 
+void uart_initialize();
+
 size_t uart_printf(const char* format, ...);
 
 #endif

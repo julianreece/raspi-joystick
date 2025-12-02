@@ -15,18 +15,18 @@
 #define MCP3008_SPI_PIN_MOSI 	16 // RX
 #define MCP3008_SPI_PIN_CS 		17 // Chip select, active low
 #define MCP3008_SPI_PIN_SCK 	18 // Clock
-#define MCP3008_SPI_PIN_MISO 	19 // TX 
+#define MCP3008_SPI_PIN_MISO 	19 // TX
 
-// spi_inst_t* MCP3008_SPI_INST = spi0;
-#define MCP3008_SPI_INST spi0
- 
-// unused for now
-typedef struct MCP3008 {
+// if a second mcp3008 is added, put chip select pin into struct
+typedef struct mcp3008_t {
 	uint8_t channel; // Channels/pins 0-7 on chip
-} MCP3008;
+	spi_inst_t* spi_instance; // pico spi0 or spi1
+} mcp3008_t;
 
-MCP3008* mcp3008_init();
-void mcp3008_deinit(MCP3008* device);
-int mcp3008_read(MCP3008* device, uint8_t channel);
+mcp3008_t* mcp3008_init(uint8_t channel, spi_inst_t* instance);
+
+void mcp3008_deinit(mcp3008_t* device);
+
+uint16_t mcp3008_read(mcp3008_t* device);
 
 #endif /* MCP3008_H */

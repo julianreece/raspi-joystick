@@ -1,5 +1,6 @@
 
 
+#include <hardware/uart.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -46,27 +47,21 @@ int main() {
 
     stdio_init_all();
 
-    uart_init(UART_ID, BAUD_RATE);
-    gpio_set_function(UART_PIN_TX, UART_FUNCSEL_NUM(UART_ID, UART_PIN_TX));
-    gpio_set_function(UART_PIN_RX, UART_FUNCSEL_NUM(UART_ID, UART_PIN_RX));
+    uart_initialize();
     
-    uart_printf("hello world\n");
+    mcp3008_t* brightness_knob = mcp3008_init(2, spi0);
     
-    MCP3008* dev = mcp3008_init();
-
     // mcp3008 spi test
     while (1) {
     	uart_printf("---\n");
-    
-    	for (int i=0; i<8; i++) {
-	   		uint16_t rev = mcp3008_read(dev, i);
-     		uart_printf("ch%d: %d\n", i, rev);
-     	}
+     
+       	uint16_t rev = mcp3008_read(brightness_knob);
+        uart_printf("ch%d: %d\n", brightness_knob->channel, rev);
    		
 		sleep_ms(100);
     }
     
-    mcp3008_deinit(dev);
+    mcp3008_deinit(brightness_knob);
     
     return 0;
 
@@ -231,7 +226,7 @@ int main() {
         i++;
         sleep_ms(5);
     }
-
+    
     return 0;
 }
 
